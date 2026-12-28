@@ -100,10 +100,11 @@ pip install librosa numpy scipy scikit-learn matplotlib opencv-python Pillow
 
 ```bash
 # Phase 1: Drum classification
-ffmpeg -i mysterious.webm -vn -acodec pcm_s16le -ar 22050 -ac 1 mysterious_audio.wav -y
-python extract_ground_truth.py
+ffmpeg -i mysterious.opus -vn -acodec pcm_s16le -ar 22050 -ac 1 mysterious_audio.wav -y
 python extract_drums.py                    # auto-k
 python extract_drums.py mysterious_audio.wav 4  # forced k=4
+# Cross-check against the video. The video is not in this repo; save it as mysterious.webm first.
+python extract_ground_truth.py
 python cross_validate.py
 
 # Phase 2: Tap-test classification
