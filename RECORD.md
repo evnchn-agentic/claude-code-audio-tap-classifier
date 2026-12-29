@@ -1,0 +1,20 @@
+# RECORD: drum hits from audio (Phase 1 of this repo)
+
+**Done when:** `detect_hits.py` scores F1 of at least 80% on the held-out half, using audio only. (Target proposed by an agent on 29 Dec 2026, not set by Evan.)
+**Score now:** 42.4% on the dev half, 36.4% on the held-out half. Command: `python detect_hits.py && python score.py` (prints the dev half). Measured 29 Dec 2026 on commit ed63ae8.
+**Floor:** 34.4% dev (95th percentile 42.9%), 40.2% held-out (48.1%): the same hits moved to random times. **So the current score is luck.**
+**Ceiling:** unknown. The truth comes from block flashes in the video, and some flashes may have no sound.
+**Frozen:** `score.py` and `frozen/truth_dev.json`. Truth is the February output of `extract_ground_truth.py`, merged within 30 ms, 0 to 70.8 s. The rest (70.8 to 141.65 s) is held out: do not look for it, and do not rebuild it from the video.
+
+Setup: `ffmpeg -i mysterious.opus -vn -acodec pcm_s16le -ar 22050 -ac 1 mysterious_audio.wav -y`, Python 3.12, librosa 1.0.1. A ready environment is in `.venv`.
+
+## Attempts (newest first, never edit an old row)
+| date | model | score | what it tried | where it got stuck |
+|---|---|---|---|---|
+| 2026-02-10 | Opus 4.6 | 42.4% dev, 36.4% held-out (written then as 49.7% recall, 35.3% precision, with a looser matcher) | Onsets from librosa on the raw and the percussive (HPSS) signal, merged within 30 ms. Fixed threshold (delta 0.05, wait 3) | Reported recall and precision with no floor, so nobody saw the score was luck. It then moved on to Phase 2 |
+
+## What Evan disagreed with
+Nothing was written down in February. That is a gap, not a sign of agreement.
+
+## Not tried yet
+Nothing was written down in February.
