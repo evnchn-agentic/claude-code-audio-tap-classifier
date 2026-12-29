@@ -31,7 +31,7 @@ Designed to cluster the same instrument type together regardless of tonal variat
 
 - 476 onsets detected, auto-k selects k=2 (bass/treble split, silhouette=0.230)
 - Forced k=4 gives plausible instrument grouping (kick/snare/mid/hat)
-- Cross-validation: 89.3% visual recall, 64.2% audio precision. The same onsets at random times get 46.7% recall. The block flashes come 0.13 s before their sound, which `cross_validate.py` now corrects; without that, recall was 49.7%, no better than luck. The 0.13 s was fitted on the first half of the video. See `RECORD.md` for the held-out score
+- Cross-validation over the whole video, where one onset may match several flashes: 89.3% visual recall, 64.2% audio precision. The same onsets at random times get 46.7% recall. The block flashes come 0.13 s before their sound, which `cross_validate.py` now corrects; without that, recall was 49.7%, no better than luck. The 0.13 s was fitted on the first half of the video. `RECORD.md` has the stricter one-to-one score, which is not comparable with these numbers
 
 ## Phase 2: Tap-Test Binary Classifier
 
