@@ -26,6 +26,7 @@ GROUND_TRUTH_FILE = os.path.join(OUTPUT_DIR, 'ground_truth_hits.json')
 # Matching tolerance: audio onset within this window of a visual event = match
 MATCH_TOLERANCE = 0.08  # 80ms — accounts for A/V sync jitter + flash delay
 TRIM_END_SECONDS = 10.0  # exclude last N seconds (parody/credits)
+VIDEO_LEAD = 0.13  # block flashes come this long before their sound in this video (see RECORD.md)
 
 
 # ============================================================
@@ -94,7 +95,7 @@ for t in sorted_onsets:
 
 audio_onsets = np.array(merged_audio_onsets)
 # Filter to effective duration (already trimmed audio, but belt-and-suspenders)
-audio_onsets = audio_onsets[audio_onsets <= effective_duration]
+audio_onsets = audio_onsets[audio_onsets <= effective_duration] - VIDEO_LEAD
 print(f"  Audio onsets detected: {len(audio_onsets)} (perc: {len(audio_onsets_perc)}, raw: {len(audio_onsets_raw)})")
 
 
@@ -147,6 +148,13 @@ print(f"  Unmatched visual:  {len(unmatched_visual)} (visual events with no audi
 print(f"  Unmatched audio:   {len(unmatched_audio)} (audio onsets with no visual event)")
 print(f"\n  Visual recall:     {visual_recall:.1%} (% visual events found by audio)")
 print(f"  Audio precision:   {audio_precision:.1%} (% audio onsets confirmed by video)")
+
+# What luck scores: the same onsets moved to random times
+floor = []
+for shift in np.random.default_rng(0).uniform(2, effective_duration - 2, 200):
+    moved = (audio_onsets + shift) % effective_duration
+    floor.append(np.mean(np.abs(moved[None] - gt_times[:, None]).min(axis=1) <= MATCH_TOLERANCE))
+print(f"  Recall by luck:    {np.mean(floor):.1%}")
 
 if timing_offsets:
     offsets = np.array(timing_offsets)
